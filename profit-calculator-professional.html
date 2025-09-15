@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Profit Calculator — Seller Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#0b74e3;
+      --accent-2:#6c5ce7;
+      --accent-3:#12b886;
+      --surface:#eef3ff;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 8px 30px rgba(11,20,40,0.06);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial; margin:0; background:linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%); color:#0f1724; -webkit-font-smoothing:antialiased;}
+    header{max-width:1200px;margin:28px auto 12px;padding:18px 22px;display:flex;align-items:center;gap:18px;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:800;box-shadow:var(--shadow)}
+    .title{font-size:18px;font-weight:700}
+    .subtitle{font-size:13px;color:var(--muted)}
+
+    .container{max-width:1200px;margin:0 auto;padding:12px}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:20px;align-items:start}
+    @media(max-width:980px){.grid{grid-template-columns:1fr}header{padding:12px} .logo{width:44px;height:44px}}
+
+    /* Card/input styles */
+    .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+    .section-title{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .h2{font-size:16px;font-weight:700}
+    label{display:block;font-weight:600;margin-top:12px;color:#0b1220;font-size:13px}
+    input[type="number"], select{width:100%;padding:10px;border-radius:10px;border:1px solid #e6eef8;margin-top:6px;font-size:14px;background:linear-gradient(180deg,#fff,#fbfdff);}
+    .row{display:flex;gap:10px}
+    .col{flex:1}
+    .help{font-size:12px;color:var(--muted);margin-top:6px}
+
+    .controls{display:flex;gap:10px;margin-top:14px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white;box-shadow:0 8px 20px rgba(92,97,217,0.18)}
+    .btn-ghost{background:transparent;color:var(--accent);border:1px solid rgba(11,116,227,0.12)}
+
+    /* right column */
+    .results .stat{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;margin-bottom:10px;background:linear-gradient(180deg,#ffffff,#fbffff);box-shadow:0 6px 18px rgba(11,20,40,0.03)}
+    .stat strong{font-size:16px}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* breakdown table */
+    .break{margin-top:12px;border-radius:10px;padding:12px;background:linear-gradient(180deg,#fffaf6,#fff);}
+    .line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed rgba(11,20,40,0.04)}
+    .badge{display:inline-flex;padding:6px 8px;border-radius:999px;background:var(--surface);font-weight:700;color:var(--accent)}
+
+    footer{max-width:1200px;margin:24px auto;color:var(--muted);font-size:13px;padding:8px 12px;text-align:center}
+    /* subtle responsive tweaks */
+    @media(max-width:560px){label{font-size:12px} .h2{font-size:15px} .logo{width:40px;height:40px} .title{font-size:15px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">PC</div>
+      <div>
+        <div class="title">Seller Profit Calculator</div>
+        <div class="subtitle">Platform-aware • Category defaults • Advanced seller costs</div>
+      </div>
+    </div>
+    <div class="help">Designed for Blogspot / GitHub Pages • Download and host the single HTML file</div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Left: Input -->
+      <div class="card">
+        <div class="section-title"><div class="h2">Product & Platform</div><div class="badge" id="badgePlatform">Manual</div></div>
+
+        <label>Platform</label>
+        <select id="platform">
+          <option value="manual">Manual / Other</option>
+          <option value="amazon">Amazon India</option>
+          <option value="flipkart">Flipkart</option>
+          <option value="meesho">Meesho</option>
+        </select>
+
+        <label>Category</label>
+        <select id="category">
+          <option value="default">Default / General</option>
+          <option value="Books">Books</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Home & Kitchen">Home & Kitchen</option>
+          <option value="Apparel">Apparel</option>
+          <option value="Beauty">Beauty</option>
+          <option value="Grocery">Grocery</option>
+          <option value="Toys">Toys</option>
+          <option value="Health & Personal Care">Health & Personal Care</option>
+        </select>
+
+        <label>Selling Price (₹)</label>
+        <input id="sellingPrice" type="number" step="0.01" placeholder="e.g. 499">
+
+        <div class="row">
+          <div class="col">
+            <label>Product Cost (₹)</label>
+            <input id="productCost" type="number" step="0.01" placeholder="purchase/production cost">
+          </div>
+          <div class="col">
+            <label>Units Sold (for allocation)</label>
+            <input id="unitsSold" type="number" step="1" min="0" placeholder="e.g. 500">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>Commission (%)</label>
+            <input id="commissionPct" type="number" step="0.01" placeholder="auto-filled per platform/category">
+          </div>
+          <div class="col">
+            <label>Fixed commission (₹)</label>
+            <input id="commissionFixed" type="number" step="0.01" placeholder="e.g. 0">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>Shipping to customer (₹)</label>
+            <input id="shipping" type="number" step="0.01" placeholder="courier/delivery">
+          </div>
+          <div class="col">
+            <label>Packaging per unit (₹)</label>
+            <input id="packaging" type="number" step="0.01" placeholder="box, tape">
+          </div>
+        </div>
+
+        <label>Other per-unit expenses (₹)</label>
+        <input id="other" type="number" step="0.01" placeholder="misc expenses">
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid #eef6ff">
+
+        <label>Total Ad spend (₹)</label>
+        <input id="adsTotal" type="number" step="0.01" placeholder="monthly campaign total">
+
+        <div class="row">
+          <div class="col">
+            <label>Total returns cost (₹)</label>
+            <input id="returnsTotal" type="number" step="0.01">
+          </div>
+          <div class="col">
+            <label>Coupon / Promo per unit (₹)</label>
+            <input id="coupon" type="number" step="0.01">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>Discount (%)</label>
+            <input id="discountPct" type="number" step="0.01" placeholder="offer discount %">
+          </div>
+          <div class="col">
+            <label>Tax / GST (%) on selling price</label>
+            <input id="taxPct" type="number" step="0.01" placeholder="e.g. 18">
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="calcBtn" class="btn btn-primary">Calculate</button>
+          <button id="resetBtn" class="btn btn-ghost">Reset</button>
+        </div>
+
+        <div class="help">Tip: Select platform first — category & commission defaults will fill. You can edit any value manually.</div>
+      </div>
+
+      <!-- Right: Results -->
+      <aside class="card results">
+        <div class="section-title"><div class="h2">Results</div><div class="small">Per unit basis</div></div>
+
+        <div class="stat"><div class="small">Platform</div><div id="out_platform">Manual</div></div>
+        <div class="stat"><div class="small">Category</div><div id="out_category">-</div></div>
+        <div class="stat"><div class="small">Selling price (after discount)</div><div><strong>₹ <span id="out_effectiveSelling">0.00</span></strong></div></div>
+        <div class="stat"><div class="small">Commission (₹)</div><div>₹ <span id="out_commission">0.00</span></div></div>
+        <div class="stat"><div class="small">Ads allocated / unit</div><div>₹ <span id="out_adsPerUnit">0.00</span></div></div>
+        <div class="stat"><div class="small">Returns allocated / unit</div><div>₹ <span id="out_returnsPerUnit">0.00</span></div></div>
+        <div class="stat"><div class="small">Tax per unit</div><div>₹ <span id="out_tax">0.00</span></div></div>
+
+        <div class="break">
+          <div class="line"><div class="small">Total cost per unit</div><div><strong>₹ <span id="out_totalCost">0.00</span></strong></div></div>
+          <div class="line"><div class="small">Profit per unit</div><div><strong>₹ <span id="out_profit">0.00</span></strong></div></div>
+          <div class="line"><div class="small">Profit margin</div><div><strong><span id="out_margin">0.00</span>%</strong></div></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div style="font-weight:700;margin-bottom:8px">Detailed breakdown</div>
+          <div class="line"><div>Product cost</div><div>₹ <span id="b_productCost">0.00</span></div></div>
+          <div class="line"><div>Commission</div><div>₹ <span id="b_commission">0.00</span></div></div>
+          <div class="line"><div>Shipping</div><div>₹ <span id="b_shipping">0.00</span></div></div>
+          <div class="line"><div>Packaging</div><div>₹ <span id="b_packaging">0.00</span></div></div>
+          <div class="line"><div>Ads</div><div>₹ <span id="b_ads">0.00</span></div></div>
+          <div class="line"><div>Returns</div><div>₹ <span id="b_returns">0.00</span></div></div>
+          <div class="line"><div>Coupon</div><div>₹ <span id="b_coupon">0.00</span></div></div>
+          <div class="line"><div>Tax</div><div>₹ <span id="b_tax">0.00</span></div></div>
+          <div class="line"><div style="font-weight:800">TOTAL</div><div style="font-weight:800">₹ <span id="b_total">0.00</span></div></div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <footer>Want it embedded on Blogger? Use GitHub Pages + iframe — I can walk you through the steps with screenshots.</footer>
+
+  <script>
+    // Category / platform defaults (improved & safe defaults)
+    const amazonCategoryTiers = {
+      "Books": [{max:250,pct:2},{max:500,pct:4},{max:1000,pct:9},{max:Infinity,pct:12.5}],
+      "Apparel": [{max:300,pct:0},{max:Infinity,pct:18}], // below 300 => 0% (some subcats)
+      "Home & Kitchen": [{max:300,pct:0},{max:Infinity,pct:11.5}],
+      "Beauty": [{max:300,pct:0},{max:Infinity,pct:5}],
+      "Grocery": [{max:500,pct:4},{max:1000,pct:5.5},{max:Infinity,pct:9.5}],
+      "Electronics": [{max:Infinity,pct:6}],
+      "Toys": [{max:300,pct:0},{max:Infinity,pct:9.5}],
+      "Health & Personal Care": [{max:300,pct:0},{max:Infinity,pct:8}],
+      "default": [{max:Infinity,pct:15}]
+    };
+    const amazonZeroReferralIfBelow300 = ['Apparel','Home & Kitchen','Beauty','Toys','Grocery','Health & Personal Care','Electronics'];
+
+    const flipkartCategoryDefaults = {
+      "default":12.0,
+      "Electronics":8.0,
+      "Apparel":12.0,
+      "Home & Kitchen":12.0,
+      "Beauty":8.0,
+      "Grocery":5.0,
+      "Toys":10.0,
+      "Books":6.0,
+      "Health & Personal Care":9.0
+    };
+
+    // helpers
+    function $n(id){return parseFloat(document.getElementById(id).value) || 0;}
+    function r(v){return Number.isFinite(v)?v.toFixed(2):'0.00';}
+    function setText(id, txt){ document.getElementById(id).textContent = txt; }
+
+    // UI elements
+    const platformEl = document.getElementById('platform');
+    const categoryEl = document.getElementById('category');
+    const commissionPctEl = document.getElementById('commissionPct');
+    const commissionFixedEl = document.getElementById('commissionFixed');
+    const sellingEl = document.getElementById('sellingPrice');
+    const badgePlatform = document.getElementById('badgePlatform');
+
+    platformEl.addEventListener('change', ()=> {
+      const v = platformEl.value;
+      badgePlatform.textContent = v === 'manual' ? 'Manual' : v.charAt(0).toUpperCase()+v.slice(1);
+      if(v === 'amazon') fillAmazonCommission();
+      else if(v === 'flipkart'){
+        const cat = categoryEl.value || 'default';
+        commissionPctEl.value = flipkartCategoryDefaults[cat] !== undefined ? flipkartCategoryDefaults[cat] : flipkartCategoryDefaults['default'];
+        commissionFixedEl.value = 0.00;
+      } else if(v === 'meesho'){
+        commissionPctEl.value = 0.00;
+        commissionFixedEl.value = 0.00;
+      } else {
+        commissionPctEl.value = '';
+        commissionFixedEl.value = '';
+      }
+    });
+
+    categoryEl.addEventListener('change', ()=> {
+      if(platformEl.value === 'amazon') fillAmazonCommission();
+      else if(platformEl.value === 'flipkart'){
+        const cat = categoryEl.value || 'default';
+        commissionPctEl.value = flipkartCategoryDefaults[cat] !== undefined ? flipkartCategoryDefaults[cat] : flipkartCategoryDefaults['default'];
+      }
+    });
+    sellingEl.addEventListener('input', ()=> { if(platformEl.value === 'amazon') fillAmazonCommission(); });
+
+    function fillAmazonCommission(){
+      const cat = categoryEl.value || 'default';
+      const price = parseFloat(sellingEl.value) || 0;
+      if(price > 0 && price <= 300 && amazonZeroReferralIfBelow300.includes(cat)){
+        commissionPctEl.value = 0.00;
+        commissionFixedEl.value = 0.00;
+        return;
+      }
+      const tiers = amazonCategoryTiers[cat] || amazonCategoryTiers['default'];
+      const tier = tiers.find(t => price <= t.max) || tiers[tiers.length-1];
+      commissionPctEl.value = tier.pct;
+      commissionFixedEl.value = 0.00;
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', ()=>{
+      const platform = platformEl.value;
+      const platformName = platform === 'manual' ? 'Manual/Other' : platform.charAt(0).toUpperCase()+platform.slice(1);
+      const category = categoryEl.value;
+      const sellingPrice = $n('sellingPrice');
+      const productCost = $n('productCost');
+      const commissionPct = $n('commissionPct');
+      const commissionFixed = $n('commissionFixed');
+      const shipping = $n('shipping');
+      const packaging = $n('packaging');
+      const other = $n('other');
+      const unitsSold = Math.max(0, Math.floor($n('unitsSold')));
+      const adsTotal = $n('adsTotal');
+      const returnsTotal = $n('returnsTotal');
+      const coupon = $n('coupon');
+      const fixedOther = $n('fixedOther');
+      const discountPct = $n('discountPct');
+      const taxPct = $n('taxPct');
+
+      const adPerUnit = unitsSold>0 ? adsTotal/unitsSold : 0;
+      const returnsPerUnit = unitsSold>0 ? returnsTotal/unitsSold : 0;
+      const discountAmt = (discountPct/100) * sellingPrice;
+      const effectiveSelling = sellingPrice - discountAmt;
+      const commissionAmt = (commissionPct/100) * sellingPrice + commissionFixed;
+      const taxAmt = (taxPct/100) * sellingPrice;
+
+      const totalCostPerUnit = productCost + commissionAmt + shipping + packaging + other + fixedOther + coupon + adPerUnit + returnsPerUnit + taxAmt;
+      const profitPerUnit = effectiveSelling - totalCostPerUnit;
+      const marginPct = effectiveSelling !== 0 ? (profitPerUnit / effectiveSelling) * 100 : 0;
+
+      // outputs
+      setText('out_platform', platformName);
+      setText('out_category', category);
+      setText('out_effectiveSelling', r(effectiveSelling));
+      setText('out_commission', r(commissionAmt));
+      setText('out_adsPerUnit', r(adPerUnit));
+      setText('out_returnsPerUnit', r(returnsPerUnit));
+      setText('out_tax', r(taxAmt));
+      setText('out_totalCost', r(totalCostPerUnit));
+      setText('out_profit', r(profitPerUnit));
+      setText('out_margin', r(marginPct));
+
+      // breakdown
+      setText('b_productCost', r(productCost));
+      setText('b_commission', r(commissionAmt));
+      setText('b_shipping', r(shipping));
+      setText('b_packaging', r(packaging));
+      setText('b_ads', r(adPerUnit));
+      setText('b_returns', r(returnsPerUnit));
+      setText('b_coupon', r(coupon));
+      setText('b_tax', r(taxAmt));
+      setText('b_total', r(totalCostPerUnit));
+
+      document.getElementById('out_effectiveSelling').parentElement.parentElement.style.display = 'flex';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      ['platform','category','sellingPrice','productCost','commissionPct','commissionFixed','shipping','packaging','other','unitsSold','adsTotal','returnsTotal','coupon','fixedOther','discountPct','taxPct'].forEach(id=>{
+        const el = document.getElementById(id);
+        if(el) el.value = '';
+      });
+      // reset outputs
+      ['out_platform','out_category','out_effectiveSelling','out_commission','out_adsPerUnit','out_returnsPerUnit','out_tax','out_totalCost','out_profit','out_margin',
+       'b_productCost','b_commission','b_shipping','b_packaging','b_ads','b_returns','b_coupon','b_tax','b_total'].forEach(id=> setText(id, '0.00'));
+      setText('out_platform','Manual');
+      setText('out_category','-');
+    });
+  </script>
+</body>
+</html>
